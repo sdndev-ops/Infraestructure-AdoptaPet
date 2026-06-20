@@ -1,0 +1,3 @@
+# Ignorar archivos jar
+*.jar
+**/*.jar

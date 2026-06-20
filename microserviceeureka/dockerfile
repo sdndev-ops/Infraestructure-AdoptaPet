@@ -1,0 +1,15 @@
+# --- ETAPA 1: Compilación ---
+
+# Compila el proyecto con Maven
+FROM amazoncorretto:17
+# Copia el archivo JAR compilado al directorio de trabajo
+WORKDIR /app
+# Copia el archivo JAR compilado al directorio de trabajo
+COPY MicroserviceEureka-1.0.0.jar ./app.jar
+
+# Exponer el puerto por el que escucha tu microservicio (habitual en Spring Boot)
+EXPOSE 9999
+
+# Comando para ejecutar el microservicio
+ENTRYPOINT ["java"]
+CMD ["-jar", "app.jar"]

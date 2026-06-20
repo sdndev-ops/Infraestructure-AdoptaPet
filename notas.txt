@@ -1,0 +1,68 @@
+docker --version
+docker pull nginx:trixie-perl
+docker image ls
+docker volume ls
+docker /h
+docker --help
+cls
+docker image inspect nginx:trixie-perl
+docker run -p 85:80 --name webserver --cpus="0.2" --memory="60m" -d nginx:trixie-perl
+cls
+docker ps -a
+docker stats
+docker ps -a
+docker exec -it webserver bash
+
+
+# Plantilla estándar de un Dockerfile multi-etapa (Multi-stage Build) para un microservicio de Java.
+
+# --- ETAPA 1: Compilación ---
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+WORKDIR /app
+
+# Copiar archivos de configuración de dependencias para aprovechar la caché de Docker
+COPY pom.xml .
+RUN mnv dependency:go-offline -B
+
+# Copiar el código fuente y compilar el archivo JAR (omitiendo pruebas para acelerar)
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# --- ETAPA 2: Ejecución ---
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+
+# Crear un usuario sin privilegios por seguridad
+RUN addgroup -S spring && adduser -S spring -G spring
+USER spring:spring
+
+# Copiar el JAR generado en la etapa anterior (ajusta el nombre si es necesario)
+COPY --from=builder /app/target/*.jar app.jar
+
+# Exponer el puerto por el que escucha tu microservicio (habitual en Spring Boot)
+EXPOSE 8080
+
+# Configurar variables de entorno óptimas para contenedores Java
+ENV JAVA_OPTS="-XX:+UseG1GC -XX:+UseContainerSupport -Xmx512m"
+
+# Comando de arranque utilizando las variables de entorno
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+
+
+
+.\mvnw clean install
+ls
+cp .\target\MicroserviceConfig-1.0.0.jar '..\..\Infraestructure\microserviceconfig\'
+ls ..\..\Infraestructure\microserviceconfig\
+java -jar .\Infraestructure\microserviceconfig\MicroserviceConfig-1.0.0.jar
+
+docker build -t microserviceconfig:1.0.0 .\microserviceconfig\
+docker image ls
+docker image inspect microserviceconfig:1.0.0
+docker run -p 7777:7777 --name config -d microserviceconfig:1.0.0
+
+
+Docker Network
+docker network create --subnet 192.168.26.0/24 --gateway 192.168.26.1 petnet
+docker network ls
+docker network inspect petnet
